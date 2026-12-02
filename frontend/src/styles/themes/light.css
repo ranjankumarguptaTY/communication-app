@@ -1,0 +1,74 @@
+/* ---------------------------------------------------------------------------
+ * THEME: light  (the reference theme)
+ *
+ * To add a theme: copy this file, change only the VALUES, keep every variable
+ * NAME identical, then register it in src/styles/themes/index.ts.
+ * Nothing else in the app needs to change.
+ * ------------------------------------------------------------------------- */
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* --- surfaces ------------------------------------------------------- */
+  --color-canvas: #f6f7fb;          /* page background            */
+  --color-surface: #ffffff;         /* cards, panels              */
+  --color-surface-2: #f2f4f9;       /* insets, table headers      */
+  --color-surface-3: #e8ebf4;       /* hover of an inset          */
+  --color-overlay: rgb(15 23 42 / 0.45);
+
+  /* --- text ----------------------------------------------------------- */
+  --color-fg: #10172a;              /* primary text               */
+  --color-fg-muted: #5a6478;        /* secondary text             */
+  --color-fg-subtle: #8a93a6;       /* captions, placeholders     */
+  --color-fg-on-primary: #ffffff;
+
+  /* --- lines ---------------------------------------------------------- */
+  --color-border: #e2e6f0;
+  --color-border-strong: #cdd4e4;
+  --color-ring: #4f46e5;
+
+  /* --- brand ---------------------------------------------------------- */
+  --color-primary: #4338ca;
+  --color-primary-hover: #3730a3;
+  --color-primary-soft: #eef0ff;
+  --color-primary-soft-fg: #3730a3;
+  --color-accent: #0ea5a4;
+  --color-accent-soft: #e6fbfa;
+
+  /* --- status --------------------------------------------------------- */
+  --color-success: #15803d;
+  --color-success-soft: #e8f7ee;
+  --color-warning: #b45309;
+  --color-warning-soft: #fdf3e3;
+  --color-danger: #be123c;
+  --color-danger-soft: #fdeaef;
+  --color-info: #1d4ed8;
+  --color-info-soft: #e8f0fe;
+
+  /* --- data visualisation (ordered, colour-blind safe) ----------------- */
+  --color-chart-1: #4338ca;
+  --color-chart-2: #0ea5a4;
+  --color-chart-3: #d97706;
+  --color-chart-4: #be123c;
+  --color-chart-5: #7c3aed;
+  --color-chart-6: #0369a1;
+  --color-chart-7: #65a30d;
+  --color-chart-8: #db2777;
+
+  /* --- score ring ------------------------------------------------------ */
+  --color-track: #e8ebf4;
+
+  /* --- elevation ------------------------------------------------------- */
+  --shadow-xs: 0 1px 2px rgb(16 23 42 / 0.05);
+  --shadow-sm: 0 2px 8px rgb(16 23 42 / 0.06);
+  --shadow-md: 0 8px 24px rgb(16 23 42 / 0.08);
+  --shadow-lg: 0 20px 48px rgb(16 23 42 / 0.12);
+
+  /* --- decoration ------------------------------------------------------ */
+  --gradient-hero: radial-gradient(
+    120% 90% at 85% 0%,
+    rgb(99 102 241 / 0.12) 0%,
+    rgb(14 165 164 / 0.07) 40%,
+    transparent 70%
+  );
+}
