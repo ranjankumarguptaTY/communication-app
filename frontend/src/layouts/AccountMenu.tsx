@@ -1,25 +1,20 @@
-import { Building2, ChevronDown, LogOut, Settings, ShieldCheck } from 'lucide-react';
+import { Building2, ChevronDown, CircleUser, GraduationCap, LogOut, Settings, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { ROUTES } from '../app/routes';
+import { canUseAdmin, canUseOrganization } from '../features/auth/permissions';
 import { useAuthStore } from '../features/auth/store';
+import { useCourse } from '../features/enrollments/activeCourse';
 import { cn } from '../lib/cn';
-
-function initials(name: string): string {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
-}
+import { initials } from '../lib/format';
 
 export function AccountMenu() {
   const { user, logout } = useAuthStore();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const course = useCourse();
 
   useEffect(() => {
     if (!open) return;
@@ -38,14 +33,21 @@ export function AccountMenu() {
   if (!user) return null;
 
   const links = [
+    {
+      to: ROUTES.chooseCourse,
+      label: course.enrollment ? `${course.enrollment.course_title} - switch course` : 'My courses',
+      icon: GraduationCap,
+      show: user.role === 'learner',
+    },
+    { to: ROUTES.profile, label: 'Profile', icon: CircleUser, show: true },
     { to: ROUTES.settings, label: 'Settings', icon: Settings, show: true },
     {
       to: ROUTES.institution,
-      label: 'Institution',
+      label: user.organization?.name ?? 'Organisation',
       icon: Building2,
-      show: user.role === 'institution_admin' || user.role === 'super_admin',
+      show: canUseOrganization(user),
     },
-    { to: ROUTES.admin, label: 'Admin console', icon: ShieldCheck, show: user.role === 'super_admin' },
+    { to: ROUTES.admin, label: 'Admin console', icon: ShieldCheck, show: canUseAdmin(user) },
   ].filter((link) => link.show);
 
   return (
@@ -55,12 +57,12 @@ export function AccountMenu() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pr-2 pl-1 transition hover:bg-surface-2"
+        className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface-2 pr-2 pl-0.5 transition hover:bg-surface-3 pointer-coarse:min-h-11"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-fg-on-primary">
+        <span className="grid size-7 place-items-center rounded-full bg-primary text-[0.6875rem] font-semibold text-fg-on-primary">
           {initials(user.full_name)}
         </span>
-        <span className="hidden max-w-32 truncate text-sm font-medium text-fg sm:block">
+        <span className="hidden max-w-28 truncate text-xs font-medium text-fg sm:block">
           {user.full_name}
         </span>
         <ChevronDown className={cn('size-4 text-fg-subtle transition', open && 'rotate-180')} aria-hidden />
@@ -69,7 +71,7 @@ export function AccountMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-40 mt-2 w-60 overflow-hidden rounded-2xl border border-border bg-surface shadow-lg"
+          className="glass-strong absolute right-0 z-40 mt-2 w-60 overflow-hidden rounded-2xl"
         >
           <div className="border-b border-border px-4 py-3">
             <p className="truncate text-sm font-medium text-fg">{user.full_name}</p>

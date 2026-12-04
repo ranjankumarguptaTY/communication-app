@@ -1,27 +1,27 @@
-"""AI interview schemas."""
+"""AI HR interview schemas."""
 
 from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.modules.interview.question_bank import JD_MAX, ROLE_MAX
+
 InterviewStatus = Literal["in_progress", "completed"]
 
 
-class OptionOut(BaseModel):
-    key: str
-    label: str
-
-
 class InterviewOptionsOut(BaseModel):
-    roles: list[OptionOut]
-    experience_levels: list[OptionOut]
     questions_per_interview: int
+    role_max: int
+    job_description_max: int
 
 
 class StartInterviewIn(BaseModel):
-    role: str = Field(max_length=40)
-    experience: str = Field(max_length=20)
+    """The role is typed by the student; the job description and resume are optional."""
+
+    role: str = Field(min_length=2, max_length=ROLE_MAX)
+    job_description: str | None = Field(default=None, max_length=JD_MAX)
+    use_resume: bool = True
 
 
 class AnswerIn(BaseModel):
@@ -43,8 +43,8 @@ class QuestionOut(BaseModel):
 class InterviewOut(BaseModel):
     id: str
     role: str
-    role_label: str
-    experience: str
+    has_job_description: bool = False
+    used_resume: bool = False
     status: InterviewStatus
     questions: list[QuestionOut]
     overall_score: int | None = None
@@ -56,7 +56,7 @@ class InterviewOut(BaseModel):
 
 class InterviewSummaryOut(BaseModel):
     id: str
-    role_label: str
+    role: str
     status: InterviewStatus
     overall_score: int | None = None
     created_at: datetime

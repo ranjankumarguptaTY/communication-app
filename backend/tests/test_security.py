@@ -79,4 +79,4 @@ def test_refresh_token_is_not_accepted_as_access_token() -> None:
 def test_verify_codes_are_unique_and_formatted() -> None:
     codes = {new_verify_code() for _ in range(200)}
     assert len(codes) == 200
-    assert all(code.startswith("ART-") and len(code) == 13 for code in codes)
+    assert all(code.startswith("RCI-") and len(code) == 13 for code in codes)

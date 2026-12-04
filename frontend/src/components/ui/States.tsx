@@ -16,7 +16,7 @@ export function Spinner({ className }: { className?: string }) {
   );
 }
 
-export function LoadingBlock({ label = 'Loading…' }: { label?: string }) {
+export function LoadingBlock({ label = 'Loading...' }: { label?: string }) {
   return (
     <div className="flex min-h-48 flex-col items-center justify-center gap-3 py-10">
       <Spinner />

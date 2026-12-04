@@ -1,108 +1,111 @@
-import { ArrowRight, CheckCircle2, Play, ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router';
 
 import { ROUTES } from '../../../app/routes';
-import { Badge } from '../../../components/ui/Badge';
-import { Button } from '../../../components/ui/Button';
+import { ButtonLink } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
 import { ProgressBar } from '../../../components/ui/ProgressBar';
 import { ScoreRing } from '../../../components/ui/ScoreRing';
-import { MAX_SCORE, MODULE_COUNT, SCORE_ABBR, SCORE_NAME } from '../../../lib/config';
+import { MAX_SCORE, SCORE_ABBR, SCORE_NAME } from '../../../lib/config';
+
+/** Decorative levels for the voice meter, in percent. */
+const WAVE = [28, 52, 86, 64, 100, 72, 44, 90, 58, 34, 76, 48, 92, 40, 66, 30];
 
 const SAMPLE = [
-  { label: 'Fluency', value: 92 },
-  { label: 'Pronunciation', value: 86 },
-  { label: 'Grammar', value: 95 },
-  { label: 'Vocabulary', value: 81 },
+  { label: 'Clarity', value: 92 },
+  { label: 'Structure', value: 84 },
+  { label: 'Confidence', value: 88 },
 ];
 
 export function Hero() {
   return (
-    <section className="hero-surface border-b border-border">
-      <div className="container-page grid items-center gap-10 py-14 lg:grid-cols-2 lg:gap-14 lg:py-24">
-        <div className="min-w-0">
-          <Badge tone="primary">
-            <span className="size-1.5 rounded-full bg-current" aria-hidden />
-            Now with an AI interview simulator
-          </Badge>
-
-          <h1 className="mt-5 font-display text-[clamp(2.25rem,7vw,3.75rem)] leading-[1.05] font-semibold text-fg">
-            English proficiency
-            <br />
-            you can{' '}
-            <em className="text-primary not-italic italic">actually prove</em>
-          </h1>
-
-          <p className="mt-5 max-w-xl text-base text-fg-muted sm:text-lg">
-            Practise speaking and writing against AI that scores every attempt, rehearse real
-            interviews, and finish with a certified {SCORE_ABBR} score employers understand.
+    <section className="border-b border-border">
+      <div className="container-page py-14 sm:py-20 lg:py-24">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-primary uppercase">
+            Communication practice and mock interviews
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link to={ROUTES.signUp} className="sm:w-auto">
-              <Button size="lg" block className="sm:w-auto">
-                Get started <ArrowRight className="size-4" aria-hidden />
-              </Button>
-            </Link>
-            <Link to={ROUTES.score} className="sm:w-auto">
-              <Button size="lg" variant="secondary" block className="sm:w-auto">
-                <Play className="size-4" aria-hidden /> See how {SCORE_ABBR} works
-              </Button>
-            </Link>
-          </div>
+          <h1 className="mt-5 font-display text-[clamp(2.25rem,7.5vw,4rem)] leading-[1.03] font-semibold text-fg">
+            Say it well.
+            <br />
+            Then <em className="text-primary not-italic">prove</em> you can.
+          </h1>
 
-          <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg-muted">
-            {['Plans from ₹1,500', 'Instant access', `All ${MODULE_COUNT} modules included`].map(
-              (item) => (
-                <li key={item} className="flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-accent" aria-hidden />
-                  {item}
-                </li>
-              ),
-            )}
-          </ul>
+          <p className="mx-auto mt-5 max-w-xl text-base text-fg-muted sm:text-lg">
+            Rhetora scores how you actually speak and write - then sits you in a mock interview
+            and tells you, answer by answer, what landed and what did not.
+          </p>
+
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ButtonLink to={ROUTES.signUp} size="lg" block className="w-full sm:w-auto sm:w-auto">
+                Start practising
+              </ButtonLink>
+            <ButtonLink to={ROUTES.score} size="lg" variant="secondary" block className="w-full sm:w-auto sm:w-auto">
+                How the {SCORE_ABBR} works
+              </ButtonLink>
+          </div>
         </div>
 
-        {/* Score preview card */}
-        <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <div className="rounded-3xl border border-border bg-surface p-6 shadow-lg sm:p-8">
-            <div className="flex items-start justify-between gap-3">
-              <div>
+        {/* A sample of the mock-interview screen. */}
+        <Card padded={false} className="mx-auto mt-12 max-w-5xl overflow-hidden sm:mt-16 short:mt-8">
+          <div className="grid grid-cols-1 gap-px bg-border lg:grid-cols-[1.4fr_1fr]">
+            <div className="bg-surface p-5 sm:p-7">
+              <p className="text-xs font-medium text-fg-subtle">Mock interview | question 3 of 7</p>
+
+              <p className="mt-4 font-display text-lg leading-snug text-fg sm:text-xl">
+                "Tell me about a time you had to explain something technical to someone
+                non-technical."
+              </p>
+
+              <div aria-hidden className="mt-6 flex h-16 items-end gap-1 sm:h-20">
+                {WAVE.map((level, index) => (
+                  <span
+                    key={index}
+                    style={{ height: `${level}%` }}
+                    className="flex-1 rounded-full bg-primary/50"
+                  />
+                ))}
+              </div>
+
+              <p className="mt-5 rounded-xl bg-surface-2 p-4 text-sm leading-relaxed text-fg-muted">
+                "Last term I walked our client through a billing change. I started from what they
+                would see on the invoice, kept the jargon out, and checked back twice that it made
+                sense..."
+              </p>
+            </div>
+
+            <div className="bg-surface p-5 sm:p-7">
+              <div className="flex items-center justify-between gap-3">
                 <p className="text-[0.6875rem] font-semibold tracking-[0.12em] text-fg-subtle uppercase">
                   {SCORE_NAME}
                 </p>
-                <p className="mt-1 text-sm text-fg-muted">Certified result</p>
+                <span className="rounded-full bg-success-soft px-2 py-1 text-[0.6875rem] font-medium text-success">
+                  Verified
+                </span>
               </div>
-              <Badge tone="success">
-                <ShieldCheck className="size-3.5" aria-hidden />
-                Verified
-              </Badge>
-            </div>
 
-            <div className="my-6">
-              <ScoreRing value={945} max={MAX_SCORE} caption="Expert · C1" label="Sample score" size={190} />
-            </div>
-
-            <div className="space-y-3.5">
-              {SAMPLE.map((row) => (
-                <ProgressBar
-                  key={row.label}
-                  label={row.label}
-                  value={row.value}
-                  valueLabel={`${row.value}%`}
+              <div className="my-5">
+                <ScoreRing
+                  value={945}
+                  max={MAX_SCORE}
+                  caption="Expert | C1"
+                  label="Sample score"
+                  size={160}
                 />
-              ))}
+              </div>
+
+              <div className="space-y-3">
+                {SAMPLE.map((row) => (
+                  <ProgressBar
+                    key={row.label}
+                    label={row.label}
+                    value={row.value}
+                    valueLabel={`${row.value}%`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
-
-          <div className="pointer-events-none absolute -top-3 -left-3 hidden rounded-2xl border border-border bg-surface px-3.5 py-2.5 shadow-md sm:block">
-            <p className="text-xs font-medium text-fg">Speech scored</p>
-            <p className="text-[0.6875rem] text-fg-subtle">in seconds</p>
-          </div>
-          <div className="pointer-events-none absolute -right-3 -bottom-3 hidden rounded-2xl border border-border bg-surface px-3.5 py-2.5 shadow-md sm:block">
-            <p className="text-xs font-medium text-success">+370 points</p>
-            <p className="text-[0.6875rem] text-fg-subtle">in 3 months</p>
-          </div>
-        </div>
+        </Card>
       </div>
     </section>
   );

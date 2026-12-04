@@ -1,4 +1,4 @@
-/** Every route path in one place — no string literals scattered in components. */
+/** Every route path in one place - no string literals scattered in components. */
 export const ROUTES = {
   home: '/',
   modules: '/modules',
@@ -8,23 +8,33 @@ export const ROUTES = {
 
   signIn: '/sign-in',
   signUp: '/sign-up',
+  setPassword: '/set-password',
 
   dashboard: '/app',
+  chooseCourse: '/app/courses',
   practice: '/app/practice',
   practiceModule: (key = ':moduleKey') => `/app/practice/${key}`,
-  assessment: (id = ':sessionId') => `/app/assessment/${id}`,
-  assessmentResult: (id = ':sessionId') => `/app/assessment/${id}/result`,
+  ieltsSection: (key = ':section') => `/app/ielts/${key}`,
   interviews: '/app/interviews',
   interview: (id = ':interviewId') => `/app/interviews/${id}`,
+  discussion: (id = ':discussionId') => `/app/interviews/discussions/${id}`,
   certificate: '/app/certificate',
   dictionary: '/app/dictionary',
-  mocks: '/app/mocks',
+  tests: '/app/tests',
+  attempt: (id = ':attemptId') => `/app/attempts/${id}`,
+  attemptResult: (id = ':attemptId') => `/app/attempts/${id}/result`,
+  ielts: '/app/ielts',
+  myAnalytics: '/app/analytics',
+  profile: '/app/profile',
   settings: '/app/settings',
 
   institution: '/institution',
+  institutionTestAnalytics: '/institution/test-analytics',
   institutionGroups: '/institution/groups',
   institutionLearners: '/institution/learners',
-  institutionMocks: '/institution/mocks',
+  institutionTests: '/institution/tests',
+  institutionTeam: '/institution/team',
+  institutionApprovals: '/institution/approvals',
 
   admin: '/admin',
 } as const;

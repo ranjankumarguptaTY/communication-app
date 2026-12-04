@@ -1,20 +1,24 @@
-"""Profile and super-admin user management endpoints."""
+"""Profile and platform-wide account endpoints."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends
 
-from app.api.deps import CurrentUser, SuperAdmin
+from app.api.deps import CurrentUser, require
+from app.core.pagination import Page, Pagination, SearchQuery
+from app.domain.permissions import Role
 from app.modules.users import service
-from app.modules.users.schemas import (
-    AdminUserUpdateIn,
-    Role,
-    UpdateProfileIn,
-    UserListOut,
-    UserOut,
-)
+from app.modules.users.schemas import AdminUserUpdateIn, ProfileOut, UpdateProfileIn, UserOut
 
 router = APIRouter(prefix="/users", tags=["users"])
+
+AccountsRead = Annotated[dict[str, Any], Depends(require("accounts", "read"))]
+AccountsFull = Annotated[dict[str, Any], Depends(require("accounts", "full"))]
+
+
+@router.get("/me/profile", response_model=ProfileOut)
+async def my_profile(user: CurrentUser) -> ProfileOut:
+    return await service.profile(user)
 
 
 @router.patch("/me", response_model=UserOut)
@@ -22,17 +26,13 @@ async def update_me(body: UpdateProfileIn, user: CurrentUser) -> UserOut:
     return await service.update_profile(user, body.full_name)
 
 
-@router.get("", response_model=UserListOut)
+@router.get("", response_model=Page[UserOut])
 async def list_users(
-    _: SuperAdmin,
-    search: Annotated[str | None, Query(max_length=80)] = None,
-    role: Role | None = None,
-    page: Annotated[int, Query(ge=1)] = 1,
-    size: Annotated[int, Query(ge=1, le=100)] = 20,
-) -> UserListOut:
-    return await service.list_users(search, role, page, size)
+    _: AccountsRead, page: Pagination, search: SearchQuery = None, role: Role | None = None
+) -> Page[UserOut]:
+    return await service.list_users(search, role, page)
 
 
 @router.patch("/{user_id}", response_model=UserOut)
-async def update_user(user_id: str, body: AdminUserUpdateIn, actor: SuperAdmin) -> UserOut:
-    return await service.admin_update(actor, user_id, body)
+async def update_user(user_id: str, body: AdminUserUpdateIn, actor: AccountsFull) -> UserOut:
+    return await service.set_active(actor, user_id, body.is_active)

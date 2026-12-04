@@ -60,6 +60,27 @@ def create_access_token(user_id: str, role: str) -> tuple[str, int]:
     return token, expires_in
 
 
+def create_listen_token(question_id: str) -> str:
+    """A signed link token for one question's spoken clip; it never carries the text."""
+    settings = get_settings()
+    now = datetime.now(UTC)
+    payload = {"sub": question_id, "type": "listen", "iat": now, "exp": now + timedelta(hours=settings.listen_link_hours)}
+    return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+
+
+def decode_listen_token(token: str) -> str | None:
+    """The question id inside a valid, unexpired listen token."""
+    settings = get_settings()
+    try:
+        payload = jwt.decode(
+            token, settings.jwt_secret, algorithms=[settings.jwt_algorithm],
+            options={"require": ["exp", "sub", "type"]},
+        )
+    except jwt.PyJWTError:
+        return None
+    return str(payload["sub"]) if payload.get("type") == "listen" else None
+
+
 def decode_access_token(token: str) -> dict[str, Any] | None:
     settings = get_settings()
     try:
@@ -87,7 +108,7 @@ def hash_token(token: str) -> str:
 
 
 def new_verify_code() -> str:
-    """Public certificate verification code, e.g. ART-7Q2K-91XF."""
+    """Public certificate verification code, e.g. RCI-7Q2K-91XF."""
     alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     body = "".join(secrets.choice(alphabet) for _ in range(8))
-    return f"ART-{body[:4]}-{body[4:]}"
+    return f"RCI-{body[:4]}-{body[4:]}"

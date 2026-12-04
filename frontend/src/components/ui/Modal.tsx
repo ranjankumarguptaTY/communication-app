@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 
 import { cn } from '../../lib/cn';
+import { NoFrame } from './PageFrame';
 
 interface ModalProps {
   open: boolean;
@@ -41,7 +42,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       }}
       aria-label={title}
       className={cn(
-        'w-full max-w-none rounded-t-2xl border border-border bg-surface p-0 text-fg shadow-lg',
+        'glass-strong w-full max-w-none rounded-t-2xl p-0 text-fg',
         'backdrop:bg-overlay backdrop:backdrop-blur-sm',
         'mt-auto mb-0 max-h-[90dvh] sm:m-auto sm:rounded-2xl',
         SIZES[size],
@@ -62,7 +63,9 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             <X className="size-4" aria-hidden />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          <NoFrame>{children}</NoFrame>
+        </div>
         {footer && (
           <footer className="flex flex-wrap justify-end gap-2 border-t border-border px-5 py-4">
             {footer}

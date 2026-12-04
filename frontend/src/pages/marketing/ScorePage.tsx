@@ -1,22 +1,20 @@
-import { ArrowRight } from 'lucide-react';
-import { Link } from 'react-router';
 
 import { ROUTES } from '../../app/routes';
-import { Button } from '../../components/ui/Button';
+import { ButtonLink } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { ProgressBar } from '../../components/ui/ProgressBar';
 import { ScoreRing } from '../../components/ui/ScoreRing';
-import { DIMENSION_LABELS, DIMENSION_ORDER } from '../../features/catalog/staticModules';
+import { DIMENSION_LABELS, DIMENSION_ORDER } from '../../features/catalog/dimensions';
 import { DIMENSION_MAX, MAX_SCORE, SCORE_ABBR, SCORE_NAME } from '../../lib/config';
 import { SectionHeading } from './sections/SectionHeading';
 
 const BANDS = [
-  { range: '0–299', label: 'Beginner', cefr: 'A1' },
-  { range: '300–499', label: 'Elementary', cefr: 'A2' },
-  { range: '500–699', label: 'Intermediate', cefr: 'B1' },
-  { range: '700–849', label: 'Upper Intermediate', cefr: 'B2' },
-  { range: '850–999', label: 'Expert', cefr: 'C1' },
-  { range: `1000–${MAX_SCORE}`, label: 'Mastery', cefr: 'C2' },
+  { range: '0-299', label: 'Beginner', cefr: 'A1' },
+  { range: '300-499', label: 'Elementary', cefr: 'A2' },
+  { range: '500-699', label: 'Intermediate', cefr: 'B1' },
+  { range: '700-849', label: 'Upper Intermediate', cefr: 'B2' },
+  { range: '850-999', label: 'Expert', cefr: 'C1' },
+  { range: `1000-${MAX_SCORE}`, label: 'Mastery', cefr: 'C2' },
 ];
 
 const SAMPLE: Record<string, number> = {
@@ -39,17 +37,17 @@ export default function ScorePage() {
         eyebrow="Certification"
         title={
           <>
-            One number that <em className="text-primary not-italic italic">actually says something</em>
+            One number that <em className="text-primary not-italic">actually says something</em>
           </>
         }
-        description={`The ${SCORE_NAME} scores you from 0 to ${MAX_SCORE} across eight separate dimensions — so a recruiter sees precisely where your English is strong and where it still needs work, not one blunt grade.`}
+        description={`The ${SCORE_NAME} scores you from 0 to ${MAX_SCORE}: half from your communication across eight dimensions, half from placement readiness in mock interviews, group discussions and assigned tests - so a recruiter sees precisely where you are strong and where you still need work.`}
       />
 
       <div className="mt-12 grid gap-6 lg:grid-cols-[320px_1fr]">
         <Card className="flex flex-col justify-center">
-          <ScoreRing value={total} max={MAX_SCORE} caption="Expert · C1" label="Example score" />
+          <ScoreRing value={total} max={MAX_SCORE} caption="Expert | C1" label="Example score" />
           <p className="mt-5 text-center text-sm text-fg-muted">
-            Each of the eight dimensions is worth up to {DIMENSION_MAX} points.
+            Communication and placement readiness are worth up to {MAX_SCORE / 2} points each.
           </p>
         </Card>
 
@@ -71,7 +69,7 @@ export default function ScorePage() {
 
       <section className="mt-14">
         <h2 className="font-display text-2xl font-semibold text-fg">How the bands map to CEFR</h2>
-        <div className="scroll-x mt-5 rounded-2xl border border-border bg-surface">
+        <div className="glass scroll-x mt-5 rounded-2xl">
           <table className="w-full min-w-xl text-left text-sm">
             <thead className="border-b border-border bg-surface-2 text-xs tracking-wide text-fg-subtle uppercase">
               <tr>
@@ -101,8 +99,8 @@ export default function ScorePage() {
 
       <section className="mt-14 grid gap-5 sm:grid-cols-3">
         {[
-          ['Earned, not bought', 'You can only sit the Grand Assessment once every module is complete.'],
-          ['Verifiable', 'Every certificate carries a code anyone can check on this site — no account needed.'],
+          ['Earned, not bought', 'A certificate needs every module test passed and three finished interviews or discussions.'],
+          ['Verifiable', 'Every certificate carries a code anyone can check on this site - no account needed.'],
           ['Specific', 'Eight dimensions show exactly which skill to work on next.'],
         ].map(([title, body]) => (
           <Card key={title}>
@@ -113,11 +111,9 @@ export default function ScorePage() {
       </section>
 
       <div className="mt-14 text-center">
-        <Link to={ROUTES.signUp}>
-          <Button size="lg">
-            Start earning your score <ArrowRight className="size-4" aria-hidden />
-          </Button>
-        </Link>
+        <ButtonLink to={ROUTES.signUp} size="lg">
+            Start earning your score
+          </ButtonLink>
       </div>
     </div>
   );

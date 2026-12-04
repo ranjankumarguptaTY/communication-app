@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 
 import { Toaster } from '../components/ui/Toast';
 import { useAuthStore } from '../features/auth/store';
+import '../features/enrollments/activeCourse'; // keeps the X-Course header in step
 import { ThemeProvider } from '../lib/theme/ThemeProvider';
 import { AppRoutes } from './AppRoutes';
 import { ErrorBoundary } from './ErrorBoundary';

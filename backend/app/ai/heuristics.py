@@ -1,6 +1,6 @@
 """Deterministic scoring used when the AI provider is unavailable.
 
-These are deliberately simple, explainable signals — enough to keep practice usable
+These are deliberately simple, explainable signals - enough to keep practice usable
 offline. Production scoring should run with the AI provider configured.
 """
 
@@ -99,7 +99,7 @@ def score_open_response(module: str, response: str, dims: list[str], reference: 
     overall = _clamp(sum(d.score for d in dimension_scores) / max(1, len(dimension_scores)))
     improvements = []
     if count < target.get(module, 100):
-        improvements.append(f"Develop your answer further — aim for about {target.get(module, 100)} words.")
+        improvements.append(f"Develop your answer further - aim for about {target.get(module, 100)} words.")
     if filler_ratio > 0.05:
         improvements.append("Reduce filler words such as 'um', 'like' and 'basically'.")
     if _connective_score(response) < 60:

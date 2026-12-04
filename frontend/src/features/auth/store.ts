@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 
-import { onUnauthenticated, setAccessToken } from '../../lib/api/client';
+import { onUnauthenticated, setAccessToken, setTokenRefresher } from '../../lib/api/client';
 import { authApi } from './api';
+import { refreshSession } from './session';
 import type { Credentials, RegisterPayload, User } from './types';
 
 interface AuthState {
@@ -44,14 +45,9 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   /** Called once on boot: the refresh cookie decides whether a session exists. */
   async restore() {
-    try {
-      const response = await authApi.refresh();
-      setAccessToken(response.access_token);
-      set({ user: response.user, status: 'authenticated' });
-    } catch {
-      setAccessToken(null);
-      set({ user: null, status: 'anonymous' });
-    }
+    const response = await refreshSession();
+    if (response) set({ user: response.user, status: 'authenticated' });
+    else set({ user: null, status: 'anonymous' });
   },
 
   async refreshUser() {
@@ -67,6 +63,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ user: null, status: 'anonymous' });
   },
 }));
+
+// The interceptor refreshes through the same single-flight call as boot, so a
+// rotated token is never replayed.
+setTokenRefresher(async () => {
+  const response = await refreshSession();
+  if (response) useAuthStore.setState({ user: response.user, status: 'authenticated' });
+  return response?.access_token ?? null;
+});
 
 // When a refresh finally fails, drop the session so routing sends the user to sign-in.
 onUnauthenticated(() => useAuthStore.getState().clear());

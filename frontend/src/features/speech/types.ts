@@ -1,4 +1,4 @@
-/** Minimal Web Speech API typings — the DOM lib does not ship them. */
+/** Minimal Web Speech API typings - the DOM lib does not ship them. */
 
 export interface SpeechRecognitionAlternative {
   readonly transcript: string;

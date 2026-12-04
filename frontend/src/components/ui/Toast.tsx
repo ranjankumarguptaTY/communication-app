@@ -39,10 +39,10 @@ export const toast = {
 };
 
 const TONES: Record<Tone, { className: string; Icon: typeof Info }> = {
-  success: { className: 'border-success/30 bg-success-soft text-success', Icon: CheckCircle2 },
-  error: { className: 'border-danger/30 bg-danger-soft text-danger', Icon: XCircle },
-  warning: { className: 'border-warning/30 bg-warning-soft text-warning', Icon: TriangleAlert },
-  info: { className: 'border-info/30 bg-info-soft text-info', Icon: Info },
+  success: { className: 'text-success', Icon: CheckCircle2 },
+  error: { className: 'text-danger', Icon: XCircle },
+  warning: { className: 'text-warning', Icon: TriangleAlert },
+  info: { className: 'text-info', Icon: Info },
 };
 
 export function Toaster() {
@@ -60,7 +60,7 @@ export function Toaster() {
             type="button"
             onClick={() => dismiss(id)}
             className={cn(
-              'pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-xl border px-4 py-3 text-left text-sm shadow-md',
+              'glass-strong pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-xl px-4 py-3 text-left text-sm font-medium',
               className,
             )}
           >

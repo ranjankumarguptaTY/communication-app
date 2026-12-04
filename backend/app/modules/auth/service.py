@@ -16,12 +16,17 @@ from app.core.security import (
 )
 from app.db.utils import serialize, utcnow
 from app.modules.auth import repository
+from app.modules.access import service as access
+from app.modules.branches import service as branches
 from app.modules.auth.schemas import RegisterIn, TokenOut
+from app.modules.enrollments import service as enrollments
+from app.modules.institutions import batch_rules
+from app.modules.institutions import repository as orgs_repo
 from app.modules.subscriptions import service as subscriptions
 from app.modules.users import repository as users_repo
-from app.modules.users.schemas import MeOut
+from app.modules.users.schemas import MeOut, OrganizationRef
 
-logger = logging.getLogger("articula.auth")
+logger = logging.getLogger("rhetora.auth")
 
 # Pre-computed hash so failed lookups take as long as real verifications (timing safety)
 _DUMMY_HASH = hash_password("Dummy-password-1")
@@ -32,7 +37,22 @@ INVALID_CREDENTIALS = "Invalid email or password."
 async def build_me(user: dict[str, Any]) -> MeOut:
     status = await subscriptions.status_for(user["_id"])
     data = serialize({k: v for k, v in user.items() if k != "password_hash"}) or {}
-    return MeOut.model_validate({**data, "subscription": status})
+    organization = None
+    if user.get("institution_id") is not None:
+        org = await orgs_repo.get_institution(user["institution_id"])
+        if org is not None:
+            organization = OrganizationRef(
+                id=str(org["_id"]), name=org["name"], is_platform=bool(org.get("is_global"))
+            )
+    return MeOut.model_validate(
+        {
+            **data,
+            "subscription": status,
+            "organization": organization,
+            "permissions": await access.permissions_for(user),
+            "enrollments": await enrollments.mine(user),
+        }
+    )
 
 
 async def _issue_tokens(user: dict[str, Any], family_id: str | None = None) -> tuple[TokenOut, str]:
@@ -50,9 +70,19 @@ async def _issue_tokens(user: dict[str, Any], family_id: str | None = None) -> t
 
 
 async def register(body: RegisterIn) -> tuple[TokenOut, str]:
+    """A student signs up: they join the application organisation and ask for courses.
+
+    The account works at once; each course opens when the organisation approves it.
+    """
+    courses = await enrollments.open_keys(body.courses)
+    branch = await branches.resolve(body.branch, body.branch_other)
+    org_id = await access.global_org_id()
     user = await users_repo.create(
-        email=body.email, full_name=body.full_name, password_hash=hash_password(body.password)
+        email=body.email, full_name=body.full_name, password_hash=hash_password(body.password),
+        institution_id=org_id, profile={"passout_year": body.passout_year, "branch": branch},
     )
+    await enrollments.request(user, courses)
+    await batch_rules.place(user)  # the batch their branch and pass-out year point to
     trial_days = get_settings().signup_trial_days
     if trial_days > 0:
         await subscriptions.activate(user["_id"], plan_id="trial", source="trial", days=trial_days)

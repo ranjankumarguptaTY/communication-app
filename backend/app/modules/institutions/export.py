@@ -5,12 +5,12 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Font
 
-from app.modules.institutions.schemas import LearnerReportOut
+from app.modules.institutions.schemas import LearnerRowOut
 
-HEADERS = ("Name", "Email", "Modules completed", "Average accuracy %", "APS score")
+HEADERS = ("Name", "Email", "Modules completed", "Average accuracy %", "RCI score")
 
 
-def learners_to_xlsx(report: LearnerReportOut, title: str) -> bytes:
+def learners_to_xlsx(rows: list[LearnerRowOut], title: str) -> bytes:
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Learners"
@@ -22,9 +22,9 @@ def learners_to_xlsx(report: LearnerReportOut, title: str) -> bytes:
     for cell in sheet[3]:
         cell.font = Font(bold=True)
 
-    for row in report.items:
+    for row in rows:
         sheet.append(
-            [row.full_name, row.email, row.modules_completed, row.average_accuracy, row.aps_score or ""]
+            [row.full_name, row.email, row.modules_completed, row.average_accuracy, row.rci_score or ""]
         )
 
     for column, width in zip("ABCDE", (28, 34, 20, 20, 14), strict=True):

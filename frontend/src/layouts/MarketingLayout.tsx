@@ -1,33 +1,35 @@
 import { Menu, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
 import { ROUTES } from '../app/routes';
 import { Logo } from '../components/brand/Logo';
-import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/Button';
 import { ThemeSwitcher } from '../components/ui/ThemeSwitcher';
 import { useAuthStore } from '../features/auth/store';
-import { APP_NAME, SCORE_ABBR } from '../lib/config';
+import { APP_NAME, BILLING_ENABLED, SCORE_ABBR } from '../lib/config';
 import { cn } from '../lib/cn';
 
 const LINKS = [
   { to: ROUTES.modules, label: 'Modules' },
   { to: ROUTES.score, label: SCORE_ABBR },
-  { to: ROUTES.pricing, label: 'Pricing' },
+  ...(BILLING_ENABLED ? [{ to: ROUTES.pricing, label: 'Pricing' }] : []),
 ];
 
 export function MarketingLayout() {
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
+  // Opening is remembered per route, so any navigation closes the menu
+  // without an effect writing state back.
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const open = openedOn === pathname;
+  const setOpen = (next: boolean) => setOpenedOn(next ? pathname : null);
   const user = useAuthStore((state) => state.user);
 
-  useEffect(() => setOpen(false), [pathname]);
-
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/85 backdrop-blur-md">
-        <div className="container-page flex h-16 items-center justify-between gap-4">
-          <Link to={ROUTES.home} aria-label={`${APP_NAME} home`}>
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-30 px-2 pt-2 sm:px-3 sm:pt-3">
+        <div className="glass container-page flex h-16 items-center justify-between gap-2 rounded-2xl sm:gap-4">
+          <Link to={ROUTES.home} aria-label={`${APP_NAME} home`} className="min-w-0 shrink">
             <Logo />
           </Link>
 
@@ -48,27 +50,25 @@ export function MarketingLayout() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <ThemeSwitcher className="hidden sm:inline-flex" />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* A wrapper does the hiding: cn() joins classes without merging,
+                so `hidden` on the component itself would fight its own base. */}
+            <span className="hidden sm:block">
+              <ThemeSwitcher />
+            </span>
             {user ? (
-              <Link to={ROUTES.dashboard}>
-                <Button size="sm">Go to app</Button>
-              </Link>
+              <ButtonLink to={ROUTES.dashboard} size="sm">Go to app</ButtonLink>
             ) : (
               <>
-                <Link to={ROUTES.signIn} className="hidden sm:block">
-                  <Button variant="ghost" size="sm">
-                    Sign in
-                  </Button>
-                </Link>
-                <Link to={ROUTES.signUp}>
-                  <Button size="sm">Start now</Button>
-                </Link>
+                <ButtonLink to={ROUTES.signIn} variant="ghost" size="sm" className="hidden sm:inline-flex">
+                  Sign in
+                </ButtonLink>
+                <ButtonLink to={ROUTES.signUp} size="sm">Start now</ButtonLink>
               </>
             )}
             <button
               type="button"
-              onClick={() => setOpen((value) => !value)}
+              onClick={() => setOpen(!open)}
               aria-label="Toggle menu"
               aria-expanded={open}
               className="grid size-10 place-items-center rounded-xl text-fg-muted hover:bg-surface-2 md:hidden"
@@ -79,7 +79,7 @@ export function MarketingLayout() {
         </div>
 
         {open && (
-          <div className="border-t border-border bg-surface md:hidden">
+          <div className="glass-strong mx-2 mb-2 rounded-2xl md:hidden">
             <nav className="container-page flex flex-col py-2" aria-label="Mobile">
               {LINKS.map((link) => (
                 <NavLink
@@ -130,7 +130,7 @@ export function MarketingLayout() {
           </nav>
         </div>
         <div className="container-page border-t border-border py-5 text-xs text-fg-subtle">
-          © {new Date().getFullYear()} {APP_NAME}. All prices in INR, exclusive of 18% GST.
+          Copyright {new Date().getFullYear()} {APP_NAME}. All prices in INR, exclusive of 18% GST.
         </div>
       </footer>
     </div>

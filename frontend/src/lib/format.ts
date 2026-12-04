@@ -35,3 +35,13 @@ export function formatClock(totalSeconds: number): string {
 export function titleCase(value: string): string {
   return value.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 }
+
+/** Up to two capital letters for an avatar: "Asha Rao" -> "AR". */
+export function initials(name: string): string {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}

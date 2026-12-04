@@ -17,10 +17,10 @@ INCLUDED_FEATURES: tuple[str, ...] = (
     "Unlimited practice sessions",
     "AI-powered feedback",
     "Accuracy tracking & analytics",
-    "Module assessments",
+    "Module tests",
     "Dictionary with pronunciation",
-    "APS Grand Assessment",
-    "Official Articula certificate",
+    "RCI score and certificate",
+    "Official Rhetora certificate",
     "AI interview simulator",
     "Priority support",
 )

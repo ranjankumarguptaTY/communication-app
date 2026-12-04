@@ -1,6 +1,6 @@
 """Dictionary lookup proxied from the free dictionaryapi.dev service.
 
-Only the word the learner typed is sent upstream — never user identity or any header
+Only the word the learner typed is sent upstream - never user identity or any header
 that could identify them.
 """
 

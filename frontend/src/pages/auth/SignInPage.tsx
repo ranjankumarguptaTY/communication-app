@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router';
 
+import { homeFor } from '../../app/home';
 import { ROUTES } from '../../app/routes';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Field';
@@ -29,13 +30,7 @@ export default function SignInPage() {
     try {
       const user = await login(values);
       const from = (location.state as { from?: string } | null)?.from;
-      const home =
-        user.role === 'super_admin'
-          ? ROUTES.admin
-          : user.role === 'institution_admin'
-            ? ROUTES.institution
-            : ROUTES.dashboard;
-      navigate(from ?? home, { replace: true });
+      navigate(from ?? homeFor(user), { replace: true });
     } catch (error) {
       setFormError(errorMessage(error));
     }
@@ -47,7 +42,7 @@ export default function SignInPage() {
       subtitle="Sign in to continue where you left off."
       footer={
         <>
-          New to Articula?{' '}
+          New to Rhetora?{' '}
           <Link to={ROUTES.signUp} className="font-medium text-primary hover:underline">
             Create an account
           </Link>

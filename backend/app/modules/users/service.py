@@ -1,12 +1,14 @@
-"""User profile and super-admin user management."""
+"""Profile updates and the platform-wide account list."""
 
-import re
 from typing import Any
 
-from app.core.errors import NotFoundError, ValidationAppError
+from app.core.errors import ForbiddenError, NotFoundError, ValidationAppError
+from app.core.pagination import Page, PageParams, search_filter
 from app.db.utils import serialize, to_object_id
 from app.modules.users import repository
-from app.modules.users.schemas import AdminUserUpdateIn, UserListOut, UserOut
+from app.modules.enrollments import repository as enrollments_repo
+from app.modules.institutions import repository as orgs_repo
+from app.modules.users.schemas import LevelChangeOut, ProfileOut, UserOut
 
 
 def to_user_out(doc: dict[str, Any]) -> UserOut:
@@ -17,32 +19,40 @@ async def update_profile(user: dict[str, Any], full_name: str) -> UserOut:
     updated = await repository.update(user["_id"], {"full_name": full_name.strip()})
     if updated is None:
         raise NotFoundError("User not found.")
+    if updated.get("role") == "learner":
+        await enrollments_repo.sync_student(updated)  # approval lists show the new name
     return to_user_out(updated)
 
 
-async def list_users(search: str | None, role: str | None, page: int, size: int) -> UserListOut:
-    query: dict[str, Any] = {}
-    if search:
-        # Escape user input before using it in a regex (prevents ReDoS / injection)
-        pattern = re.escape(search.strip()[:80])
-        query["$or"] = [
-            {"email": {"$regex": pattern, "$options": "i"}},
-            {"full_name": {"$regex": pattern, "$options": "i"}},
-        ]
+async def profile(user: dict[str, Any]) -> ProfileOut:
+    """Batch names and level history: only what the profile screen adds to /auth/me."""
+    if user.get("role") != "learner":
+        return ProfileOut()
+    history = [
+        LevelChangeOut(level=h["level"], at=h["at"], source=h.get("source", ""))
+        for h in reversed(user.get("level_history", [])[-10:])
+    ]
+    return ProfileOut(batches=await orgs_repo.group_names(user.get("group_ids", [])), level_history=history)
+
+
+async def list_users(search: str | None, role: str | None, page: PageParams) -> Page[UserOut]:
+    query: dict[str, Any] = search_filter(search, ("email", "full_name"))
     if role:
         query["role"] = role
-    items, total = await repository.list_users(query=query, skip=(page - 1) * size, limit=size)
-    return UserListOut(items=[to_user_out(item) for item in items], total=total)
+    items, total = await repository.list_users(query=query, skip=page.skip, limit=page.size)
+    return Page[UserOut].build([to_user_out(item) for item in items], total, page)
 
 
-async def admin_update(actor: dict[str, Any], user_id: str, body: AdminUserUpdateIn) -> UserOut:
+async def set_active(actor: dict[str, Any], user_id: str, is_active: bool) -> UserOut:
     oid = to_object_id(user_id, "User")
     if oid == actor["_id"]:
-        raise ValidationAppError("You cannot change your own role or status.")
-    fields = body.model_dump(exclude_none=True)
-    if not fields:
-        raise ValidationAppError("Nothing to update.")
-    updated = await repository.update(oid, fields)
+        raise ValidationAppError("You cannot suspend your own account.")
+    target = await repository.find_by_id(oid)
+    if target is None:
+        raise NotFoundError("User not found.")
+    if target["role"] == "super_admin" and actor["role"] != "super_admin":
+        raise ForbiddenError("Only a super admin can change a super admin account.")
+    updated = await repository.update(oid, {"is_active": is_active})
     if updated is None:
         raise NotFoundError("User not found.")
     return to_user_out(updated)

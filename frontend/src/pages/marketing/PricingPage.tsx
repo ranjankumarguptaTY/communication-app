@@ -1,9 +1,8 @@
 import { Check } from 'lucide-react';
-import { Link } from 'react-router';
 
 import { ROUTES } from '../../app/routes';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { ErrorState, LoadingBlock } from '../../components/ui/States';
 import { usePlans } from '../../features/catalog/api';
@@ -22,7 +21,7 @@ export default function PricingPage() {
         description="Every plan unlocks all 11 modules, the AI interview simulator and certification. Longer plans cost less per month."
       />
 
-      {isPending && <LoadingBlock label="Loading plans…" />}
+      {isPending && <LoadingBlock label="Loading plans..." />}
       {isError && (
         <div className="mx-auto mt-10 max-w-md">
           <ErrorState message="We could not load the plans." onRetry={() => void refetch()} />
@@ -50,13 +49,11 @@ export default function PricingPage() {
                   </p>
                   <p className="mt-1 text-xs text-fg-subtle">+ {Math.round(data.gst_rate * 100)}% GST</p>
                   <p className="mt-4 border-t border-border pt-4 text-sm text-fg-muted">
-                    {formatInr(plan.monthly_inr)}/month · {formatInr(total)} total
+                    {formatInr(plan.monthly_inr)}/month | {formatInr(total)} total
                   </p>
-                  <Link to={ROUTES.signUp} className="mt-auto pt-6">
-                    <Button block variant={plan.popular ? 'primary' : 'secondary'}>
+                  <ButtonLink to={ROUTES.signUp} block variant={plan.popular ? 'primary' : 'secondary'} className="mt-auto pt-6">
                       Get started
-                    </Button>
-                  </Link>
+                    </ButtonLink>
                 </Card>
               );
             })}
@@ -75,7 +72,7 @@ export default function PricingPage() {
                   ),
                 )}
               </ul>
-              <a href="mailto:sales@articula.app" className="mt-auto pt-6">
+              <a href="mailto:sales@rhetora.app" className="mt-auto pt-6">
                 <Button block variant="secondary">
                   Contact sales
                 </Button>

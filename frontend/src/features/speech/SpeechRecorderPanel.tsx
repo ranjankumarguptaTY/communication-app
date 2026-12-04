@@ -22,7 +22,7 @@ export function SpeechRecorderPanel({
   label?: string;
   disabled?: boolean;
 }) {
-  const { recording, transcript, interim, elapsed, error, supported, start, stop, reset, setTranscript } =
+  const { recording, transcribing, transcript, interim, elapsed, error, supported, start, stop, reset, setTranscript } =
     recorder;
 
   return (
@@ -30,7 +30,7 @@ export function SpeechRecorderPanel({
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface-2 p-5">
         <button
           type="button"
-          disabled={disabled || !supported}
+          disabled={disabled || !supported || transcribing}
           onClick={recording ? stop : start}
           aria-label={recording ? 'Stop recording' : 'Start recording'}
           className={cn(
@@ -49,11 +49,17 @@ export function SpeechRecorderPanel({
             {maxSeconds ? <span className="text-sm text-fg-subtle"> / {formatClock(maxSeconds)}</span> : null}
           </p>
           <p className="mt-0.5 text-xs text-fg-muted">
-            {recording ? 'Recording — speak clearly' : supported ? 'Tap to record' : 'Type your answer below'}
+            {recording
+              ? 'Recording - speak clearly'
+              : transcribing
+                ? 'Writing down what you said...'
+                : supported
+                  ? 'Tap to record'
+                  : 'Type your answer below'}
           </p>
         </div>
 
-        {(transcript || interim) && !recording && (
+        {(transcript || interim) && !recording && !transcribing && (
           <Button variant="ghost" size="sm" onClick={reset} disabled={disabled}>
             <RotateCcw className="size-3.5" aria-hidden /> Start over
           </Button>
@@ -64,16 +70,15 @@ export function SpeechRecorderPanel({
         {error && <Alert tone="warning">{error}</Alert>}
         {!supported && (
           <Alert tone="info">
-            This browser cannot transcribe speech. You can type your answer instead — it is scored
-            the same way.
+            This browser cannot transcribe speech. You can type your answer instead - it is scored the same way.
           </Alert>
         )}
         <Textarea
           label={label}
           value={transcript + (interim ? ` ${interim}` : '')}
           onChange={(event) => setTranscript(event.target.value)}
-          disabled={disabled || recording}
-          placeholder={supported ? 'Your words appear here as you speak…' : 'Type your answer…'}
+          disabled={disabled || recording || transcribing}
+          placeholder={supported ? 'Your words appear here as you speak...' : 'Type your answer...'}
           className="min-h-28"
         />
       </div>

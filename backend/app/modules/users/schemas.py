@@ -1,11 +1,11 @@
 """User-facing schemas."""
 
 from datetime import datetime
-from typing import Literal
-
 from pydantic import BaseModel, EmailStr, Field
 
-Role = Literal["learner", "institution_admin", "super_admin"]
+from app.domain.permissions import Level, Role
+from app.modules.enrollments.schemas import EnrollmentOut
+from app.domain.students import Level as StudentLevel
 
 
 class UserOut(BaseModel):
@@ -18,6 +18,10 @@ class UserOut(BaseModel):
     is_active: bool = True
     must_change_password: bool = False
     created_at: datetime
+    # learners only
+    passout_year: int | None = None
+    branch: str | None = None
+    level: StudentLevel | None = None
 
 
 class SubscriptionStatus(BaseModel):
@@ -27,8 +31,32 @@ class SubscriptionStatus(BaseModel):
     source: str | None = None
 
 
+class OrganizationRef(BaseModel):
+    id: str
+    name: str
+    is_platform: bool
+
+
 class MeOut(UserOut):
     subscription: SubscriptionStatus
+    organization: OrganizationRef | None = None
+    # Effective level per feature; drives what the UI shows. The API enforces it independently.
+    permissions: dict[str, Level]
+    # Students: every course they asked for, with its status. Empty for staff.
+    enrollments: list[EnrollmentOut] = []
+
+
+class LevelChangeOut(BaseModel):
+    level: StudentLevel
+    at: datetime
+    source: str = ""  # start | test | staff
+
+
+class ProfileOut(BaseModel):
+    """Extra details for the signed-in user's profile screen."""
+
+    batches: list[str] = []
+    level_history: list[LevelChangeOut] = []  # newest first
 
 
 class UpdateProfileIn(BaseModel):
@@ -36,10 +64,6 @@ class UpdateProfileIn(BaseModel):
 
 
 class AdminUserUpdateIn(BaseModel):
-    role: Role | None = None
-    is_active: bool | None = None
+    """Suspend or restore an account. Roles are managed through staff, not here."""
 
-
-class UserListOut(BaseModel):
-    items: list[UserOut]
-    total: int
+    is_active: bool

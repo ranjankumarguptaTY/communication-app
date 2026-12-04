@@ -4,71 +4,69 @@
  * To add a theme: copy this file, change only the VALUES, keep every variable
  * NAME identical, then register it in src/styles/themes/index.ts.
  * Nothing else in the app needs to change.
+ *
+ * The UI is glass: surfaces are translucent and blur the aurora behind them.
  * ------------------------------------------------------------------------- */
 
 [data-theme='light'] {
   color-scheme: light;
 
-  /* --- surfaces ------------------------------------------------------- */
-  --color-canvas: #f6f7fb;          /* page background            */
-  --color-surface: #ffffff;         /* cards, panels              */
-  --color-surface-2: #f2f4f9;       /* insets, table headers      */
-  --color-surface-3: #e8ebf4;       /* hover of an inset          */
-  --color-overlay: rgb(15 23 42 / 0.45);
+  /* --- backdrop: canvas colour + three soft aurora glows --------------- */
+  --color-canvas: #eef1fa;
+  --aurora-1: rgb(99 102 241 / 0.24);   /* indigo, top left   */
+  --aurora-2: rgb(20 184 166 / 0.2);    /* teal, right        */
+  --aurora-3: rgb(236 72 153 / 0.13);   /* rose, bottom       */
+
+  /* --- glass surfaces --------------------------------------------------- */
+  --color-surface: rgb(255 255 255 / 0.6);         /* cards, panels, bars      */
+  --color-surface-strong: rgb(255 255 255 / 0.86); /* dialogs, menus, toasts   */
+  --color-surface-2: rgb(232 236 250 / 0.55);      /* insets inside glass      */
+  --color-surface-3: rgb(222 228 246 / 0.75);      /* hover of an inset        */
+  --color-overlay: rgb(15 23 42 / 0.35);
+  --color-glass-border: rgb(255 255 255 / 0.75);   /* the bright edge of glass */
+  --glass-blur: 18px;
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.8);
 
   /* --- text ----------------------------------------------------------- */
-  --color-fg: #10172a;              /* primary text               */
-  --color-fg-muted: #5a6478;        /* secondary text             */
-  --color-fg-subtle: #8a93a6;       /* captions, placeholders     */
+  --color-fg: #0f1629;
+  --color-fg-muted: #4f5a70;
+  --color-fg-subtle: #7b859b;
   --color-fg-on-primary: #ffffff;
 
   /* --- lines ---------------------------------------------------------- */
-  --color-border: #e2e6f0;
-  --color-border-strong: #cdd4e4;
+  --color-border: rgb(80 92 140 / 0.16);
+  --color-border-strong: rgb(80 92 140 / 0.3);
   --color-ring: #4f46e5;
 
   /* --- brand ---------------------------------------------------------- */
   --color-primary: #4338ca;
   --color-primary-hover: #3730a3;
-  --color-primary-soft: #eef0ff;
+  --color-primary-soft: rgb(79 70 229 / 0.11);
   --color-primary-soft-fg: #3730a3;
-  --color-accent: #0ea5a4;
-  --color-accent-soft: #e6fbfa;
+  --color-accent: #0d9488;
+  --color-accent-soft: rgb(13 148 136 / 0.12);
 
   /* --- status --------------------------------------------------------- */
   --color-success: #15803d;
-  --color-success-soft: #e8f7ee;
+  --color-success-soft: rgb(22 163 74 / 0.12);
   --color-warning: #b45309;
-  --color-warning-soft: #fdf3e3;
+  --color-warning-soft: rgb(217 119 6 / 0.13);
   --color-danger: #be123c;
-  --color-danger-soft: #fdeaef;
+  --color-danger-soft: rgb(225 29 72 / 0.11);
   --color-info: #1d4ed8;
-  --color-info-soft: #e8f0fe;
+  --color-info-soft: rgb(37 99 235 / 0.11);
 
-  /* --- data visualisation (ordered, colour-blind safe) ----------------- */
-  --color-chart-1: #4338ca;
-  --color-chart-2: #0ea5a4;
-  --color-chart-3: #d97706;
-  --color-chart-4: #be123c;
-  --color-chart-5: #7c3aed;
-  --color-chart-6: #0369a1;
-  --color-chart-7: #65a30d;
-  --color-chart-8: #db2777;
+  /* --- score ring / progress track ------------------------------------- */
+  --color-track: rgb(80 92 140 / 0.14);
 
-  /* --- score ring ------------------------------------------------------ */
-  --color-track: #e8ebf4;
+  /* --- elevation (tinted, soft) ---------------------------------------- */
+  --shadow-xs: 0 1px 2px rgb(30 41 90 / 0.05);
+  --shadow-sm: 0 4px 16px rgb(30 41 90 / 0.07);
+  --shadow-md: 0 10px 30px rgb(30 41 90 / 0.1);
+  --shadow-lg: 0 24px 60px rgb(30 41 90 / 0.16);
 
-  /* --- elevation ------------------------------------------------------- */
-  --shadow-xs: 0 1px 2px rgb(16 23 42 / 0.05);
-  --shadow-sm: 0 2px 8px rgb(16 23 42 / 0.06);
-  --shadow-md: 0 8px 24px rgb(16 23 42 / 0.08);
-  --shadow-lg: 0 20px 48px rgb(16 23 42 / 0.12);
-
-  /* --- decoration ------------------------------------------------------ */
-  --gradient-hero: radial-gradient(
-    120% 90% at 85% 0%,
-    rgb(99 102 241 / 0.12) 0%,
-    rgb(14 165 164 / 0.07) 40%,
-    transparent 70%
-  );
+  /* --- typography (families are loaded in index.html) ------------------ */
+  --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --heading-tracking: -0.03em;
 }

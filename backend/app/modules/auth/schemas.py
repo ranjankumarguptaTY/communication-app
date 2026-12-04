@@ -2,7 +2,11 @@
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from typing import Annotated
+
 from app.core.security import PASSWORD_POLICY_MESSAGE, is_strong_password
+from app.domain.courses import CourseKey
+from app.domain.students import Branch, PassoutYear
 from app.modules.users.schemas import MeOut
 
 
@@ -16,6 +20,13 @@ class RegisterIn(BaseModel):
     full_name: str = Field(min_length=2, max_length=80)
     email: EmailStr
     password: str = Field(max_length=128)
+    # Registration is for students: the courses they ask for (each needs approval),
+    # their pass-out year and branch.
+    courses: Annotated[list[CourseKey], Field(min_length=1, max_length=10)]
+    passout_year: PassoutYear
+    # A branch from the list; or, with `branch_other`, the name the student typed.
+    branch: Branch
+    branch_other: bool = False
 
     _validate_password = field_validator("password")(_check_password)
 

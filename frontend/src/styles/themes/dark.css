@@ -1,71 +1,67 @@
 /* ---------------------------------------------------------------------------
  * THEME: dark
- * Same variable names as light.css — only the values differ.
+ * Same variable names as light.css - only the values differ.
  * ------------------------------------------------------------------------- */
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* --- surfaces ------------------------------------------------------- */
-  --color-canvas: #0a0e1a;
-  --color-surface: #121829;
-  --color-surface-2: #1a2134;
-  --color-surface-3: #232c42;
-  --color-overlay: rgb(2 6 16 / 0.7);
+  /* --- backdrop: canvas colour + three soft aurora glows --------------- */
+  --color-canvas: #060a15;
+  --aurora-1: rgb(99 102 241 / 0.32);
+  --aurora-2: rgb(45 212 191 / 0.16);
+  --aurora-3: rgb(217 70 239 / 0.16);
+
+  /* --- glass surfaces --------------------------------------------------- */
+  --color-surface: rgb(22 28 50 / 0.55);
+  --color-surface-strong: rgb(15 20 38 / 0.9);
+  --color-surface-2: rgb(255 255 255 / 0.05);
+  --color-surface-3: rgb(255 255 255 / 0.1);
+  --color-overlay: rgb(2 6 16 / 0.6);
+  --color-glass-border: rgb(255 255 255 / 0.12);
+  --glass-blur: 20px;
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
 
   /* --- text ----------------------------------------------------------- */
   --color-fg: #eef1f8;
-  --color-fg-muted: #a3adc2;
-  --color-fg-subtle: #727e95;
+  --color-fg-muted: #a7b1c6;
+  --color-fg-subtle: #77839a;
   --color-fg-on-primary: #ffffff;
 
   /* --- lines ---------------------------------------------------------- */
-  --color-border: #242d43;
-  --color-border-strong: #33405c;
+  --color-border: rgb(255 255 255 / 0.09);
+  --color-border-strong: rgb(255 255 255 / 0.17);
   --color-ring: #818cf8;
 
   /* --- brand ---------------------------------------------------------- */
   --color-primary: #6366f1;
   --color-primary-hover: #818cf8;
-  --color-primary-soft: #1e2246;
-  --color-primary-soft-fg: #b4bbff;
+  --color-primary-soft: rgb(99 102 241 / 0.2);
+  --color-primary-soft-fg: #c3c8ff;
   --color-accent: #2dd4bf;
-  --color-accent-soft: #10302f;
+  --color-accent-soft: rgb(45 212 191 / 0.14);
 
   /* --- status --------------------------------------------------------- */
   --color-success: #4ade80;
-  --color-success-soft: #0f2a1b;
+  --color-success-soft: rgb(74 222 128 / 0.13);
   --color-warning: #fbbf24;
-  --color-warning-soft: #2e2210;
+  --color-warning-soft: rgb(251 191 36 / 0.13);
   --color-danger: #fb7185;
-  --color-danger-soft: #331018;
+  --color-danger-soft: rgb(251 113 133 / 0.13);
   --color-info: #60a5fa;
-  --color-info-soft: #0f2038;
+  --color-info-soft: rgb(96 165 250 / 0.13);
 
-  /* --- data visualisation ---------------------------------------------- */
-  --color-chart-1: #818cf8;
-  --color-chart-2: #2dd4bf;
-  --color-chart-3: #fbbf24;
-  --color-chart-4: #fb7185;
-  --color-chart-5: #c084fc;
-  --color-chart-6: #38bdf8;
-  --color-chart-7: #a3e635;
-  --color-chart-8: #f472b6;
-
-  /* --- score ring ------------------------------------------------------ */
-  --color-track: #232c42;
+  /* --- score ring / progress track ------------------------------------- */
+  --color-track: rgb(255 255 255 / 0.1);
 
   /* --- elevation ------------------------------------------------------- */
-  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.45);
-  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 20px 48px rgb(0 0 0 / 0.6);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-sm: 0 4px 16px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 10px 30px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 24px 60px rgb(0 0 0 / 0.55);
 
-  /* --- decoration ------------------------------------------------------ */
-  --gradient-hero: radial-gradient(
-    120% 90% at 85% 0%,
-    rgb(99 102 241 / 0.22) 0%,
-    rgb(45 212 191 / 0.1) 40%,
-    transparent 70%
-  );
+  /* --- typography (families are loaded in index.html) ------------------ */
+  --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --heading-tracking: -0.03em;
 }

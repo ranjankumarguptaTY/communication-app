@@ -1,4 +1,4 @@
-"""Security headers, request ids and CORS."""
+"""Security headers, request ids, compression, slow-request logging and CORS."""
 
 import logging
 import time
@@ -6,11 +6,18 @@ import uuid
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
 from app.core.config import get_settings
 
-logger = logging.getLogger("articula.http")
+logger = logging.getLogger("rhetora.http")
+
+# Requests slower than this are logged as warnings so slow endpoints get noticed.
+# AI-scored endpoints call an external model and are expected to take longer.
+SLOW_REQUEST_MS = 500.0
+SLOW_AI_REQUEST_MS = 8000.0
+AI_PATH_MARKERS = ("/submit", "/answer", "/answers/", "/interviews")
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -33,12 +40,17 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         if get_settings().is_production:
             response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
         response.headers["X-Request-ID"] = request_id
-        logger.info(
-            "%s %s -> %s (%.1f ms) rid=%s",
+        response.headers["Server-Timing"] = f"app;dur={elapsed_ms:.1f}"
+        path = request.url.path
+        budget = SLOW_AI_REQUEST_MS if any(m in path for m in AI_PATH_MARKERS) else SLOW_REQUEST_MS
+        log = logger.warning if elapsed_ms > budget else logger.info
+        log(
+            "%s %s -> %s (%.1f ms)%s rid=%s",
             request.method,
-            request.url.path,
+            path,
             response.status_code,
             elapsed_ms,
+            " SLOW" if elapsed_ms > budget else "",
             request_id,
         )
         return response
@@ -46,12 +58,14 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 def register_middleware(app: FastAPI) -> None:
     settings = get_settings()
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Course"],
+        expose_headers=["Server-Timing", "X-Request-ID"],
         max_age=600,
     )

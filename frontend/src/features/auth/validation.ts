@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+import { OTHER_BRANCH } from '../branches/api';
+
+/** Same rule as the server: letters, digits, spaces and a little punctuation. */
+const BRANCH_NAME = /^[A-Za-z0-9][A-Za-z0-9 &().,'/+-]*$/;
+
 /** Mirrors the server policy so the user sees the rule before submitting. */
 export const passwordSchema = z
   .string()
@@ -14,11 +19,33 @@ export const signInSchema = z.object({
   password: z.string().min(1, 'Enter your password.'),
 });
 
-export const signUpSchema = z.object({
-  full_name: z.string().trim().min(2, 'Enter your name.').max(80, 'That name is too long.'),
-  email: z.email('Enter a valid email address.'),
-  password: passwordSchema,
-});
+/** What is wrong with a branch typed under "Other", or null. */
+export function otherBranchIssue(value: string | undefined): string | null {
+  const typed = (value ?? '').trim().replace(/\s+/g, ' ');
+  if (!typed || typed.toLowerCase() === 'other') return 'Type the name of your branch.';
+  if (typed.length > 60) return 'That branch name is too long.';
+  if (!BRANCH_NAME.test(typed)) return "Use letters, numbers, spaces and & ( ) . , ' / + - only.";
+  return null;
+}
+
+export const signUpSchema = z
+  .object({
+    full_name: z.string().trim().min(2, 'Enter your name.').max(80, 'That name is too long.'),
+    email: z.email('Enter a valid email address.'),
+    password: passwordSchema,
+    courses: z.array(z.string().regex(/^[a-z][a-z0-9_]{1,29}$/)).min(1, 'Choose at least one course.').max(10),
+    passout_year: z.number({ error: 'Choose your pass-out year.' }).int().min(2000).max(2100),
+    /** A listed branch, or OTHER_BRANCH. */
+    branch: z.string({ error: 'Choose your branch.' }).min(1, 'Choose your branch.').max(60),
+    /** Typed only when the branch is not listed. */
+    other_branch: z.string().optional(),
+  })
+  .refine((values) => values.branch !== OTHER_BRANCH || otherBranchIssue(values.other_branch) === null, {
+    path: ['other_branch'],
+    error: (issue) => otherBranchIssue((issue.input as { other_branch?: string }).other_branch) ?? undefined,
+    // Checked straight away, not only once every other field is valid.
+    when: () => true,
+  });
 
 export const changePasswordSchema = z
   .object({

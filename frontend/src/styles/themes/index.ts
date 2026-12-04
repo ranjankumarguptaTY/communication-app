@@ -1,5 +1,5 @@
 /**
- * Theme registry — the single place a theme is registered.
+ * Theme registry - the single place a theme is registered.
  *
  * Adding a theme:
  *   1. copy `light.css` to `<name>.css`
@@ -31,7 +31,7 @@ export type ThemeId = (typeof THEMES)[number]['id'];
 export type ThemePreference = ThemeId | 'system';
 
 export const DEFAULT_PREFERENCE: ThemePreference = 'system';
-export const STORAGE_KEY = 'articula.theme';
+export const STORAGE_KEY = 'rhetora.theme';
 
 const LIGHT_FALLBACK: ThemeId = 'light';
 const DARK_FALLBACK: ThemeId = 'dark';

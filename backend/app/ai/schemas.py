@@ -47,3 +47,34 @@ class InterviewSummary(BaseModel):
     summary: str
     top_strengths: list[str]
     focus_areas: list[str]
+
+
+class ResumeProfile(BaseModel):
+    headline: str  # e.g. "Final-year B.Tech CSE student"
+    skills: list[str]
+    projects: list[str]  # one line each
+    education: str
+    experience: list[str]  # internships, jobs, positions of responsibility
+
+
+class GDLine(BaseModel):
+    speaker: str  # a participant key
+    text: str
+
+
+class GDReplies(BaseModel):
+    lines: list[GDLine]
+
+
+class GDCriterion(BaseModel):
+    name: str
+    score: int  # 0-100
+    comment: str
+
+
+class GDEvaluation(BaseModel):
+    overall_score: int  # 0-100
+    criteria: list[GDCriterion]
+    summary: str
+    strengths: list[str]
+    improvements: list[str]

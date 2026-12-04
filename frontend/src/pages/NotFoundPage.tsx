@@ -1,12 +1,11 @@
-import { Link } from 'react-router';
 
 import { ROUTES } from '../app/routes';
 import { Logo } from '../components/brand/Logo';
-import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/Button';
 
 export default function NotFoundPage() {
   return (
-    <div className="grid min-h-dvh place-items-center bg-canvas px-4">
+    <div className="grid min-h-dvh place-items-center px-4">
       <div className="w-full max-w-md text-center">
         <Logo className="mb-6 justify-center" />
         <p className="font-display text-6xl font-semibold text-primary">404</p>
@@ -14,9 +13,7 @@ export default function NotFoundPage() {
         <p className="mt-2 text-sm text-fg-muted">
           The page you are looking for has moved or never existed.
         </p>
-        <Link to={ROUTES.home} className="mt-7 inline-block">
-          <Button>Back to home</Button>
-        </Link>
+        <ButtonLink to={ROUTES.home} className="mt-7">Back to home</ButtonLink>
       </div>
     </div>
   );

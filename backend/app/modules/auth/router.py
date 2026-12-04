@@ -13,7 +13,7 @@ from app.modules.users.schemas import MeOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-REFRESH_COOKIE = "articula_rt"
+REFRESH_COOKIE = "rhetora_rt"
 RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE)]
 
 

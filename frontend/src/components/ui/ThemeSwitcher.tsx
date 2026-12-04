@@ -22,7 +22,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
     <div
       role="radiogroup"
       aria-label="Colour theme"
-      className={cn('inline-flex items-center gap-0.5 rounded-full bg-surface-2 p-1', className)}
+      className={cn('inline-flex items-center gap-0.5 rounded-full bg-surface-2 p-0.5', className)}
     >
       {options.map((option) => {
         const Icon = ICONS[option.id] ?? Monitor;
@@ -36,13 +36,13 @@ export function ThemeSwitcher({ className }: { className?: string }) {
             title={option.label}
             onClick={() => setPreference(option.id)}
             className={cn(
-              'grid size-8 place-items-center rounded-full transition',
+              'grid size-7 place-items-center rounded-full transition pointer-coarse:size-10',
               active
                 ? 'bg-surface text-fg shadow-xs'
                 : 'text-fg-subtle hover:text-fg',
             )}
           >
-            <Icon className="size-4" aria-hidden />
+            <Icon className="size-3.5" aria-hidden />
             <span className="sr-only">{option.label}</span>
           </button>
         );

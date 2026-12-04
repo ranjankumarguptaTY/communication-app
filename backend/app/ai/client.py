@@ -10,9 +10,10 @@ from typing import TypeVar
 import anthropic
 from pydantic import BaseModel
 
+from app.ai.prompts import PLAIN_WRITING
 from app.core.config import get_settings
 
-logger = logging.getLogger("articula.ai")
+logger = logging.getLogger("rhetora.ai")
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -41,7 +42,7 @@ async def structured(system: str, prompt: str, output: type[T], max_tokens: int 
         message = await client.beta.messages.parse(
             model=settings.ai_model,
             max_tokens=max_tokens,
-            system=system,
+            system=f"{system}\n\n{PLAIN_WRITING}",
             messages=[{"role": "user", "content": prompt}],
             output_format=output,
             output_config={"effort": settings.ai_effort},

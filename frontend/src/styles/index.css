@@ -4,14 +4,16 @@
  * Token bridge.
  * Each semantic token maps to a theme variable, so `bg-surface`, `text-fg`,
  * `border-border`, `shadow-md` and friends follow the active theme file.
- * Components use ONLY these tokens — never a raw colour.
+ * Components use ONLY these tokens - never a raw colour.
  * ------------------------------------------------------------------------- */
 @theme inline {
   --color-canvas: var(--color-canvas);
   --color-surface: var(--color-surface);
   --color-surface-2: var(--color-surface-2);
   --color-surface-3: var(--color-surface-3);
+  --color-surface-strong: var(--color-surface-strong);
   --color-overlay: var(--color-overlay);
+  --color-glass-border: var(--color-glass-border);
 
   --color-fg: var(--color-fg);
   --color-fg-muted: var(--color-fg-muted);
@@ -44,10 +46,10 @@
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
 
-  /* Breakpoints — mobile-first. `short` targets landscape phones. */
+  /* Breakpoints - mobile-first. `short` targets landscape phones. */
   --breakpoint-xs: 26.75rem; /* 428px */
 }
 
@@ -66,12 +68,18 @@
     scroll-behavior: smooth;
   }
 
+  /* The aurora every glass surface blurs: three soft glows over the canvas. */
   body {
     margin: 0;
     min-height: 100dvh;
     background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(60rem 40rem at -10% -10%, var(--aurora-1), transparent 60%),
+      radial-gradient(50rem 36rem at 110% 20%, var(--aurora-2), transparent 60%),
+      radial-gradient(56rem 36rem at 40% 115%, var(--aurora-3), transparent 60%);
+    background-attachment: fixed;
     color: var(--color-fg);
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -96,14 +104,27 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--heading-tracking);
     text-wrap: balance;
   }
 
   p {
     text-wrap: pretty;
+  }
+
+  /* Native dropdown lists cannot be translucent; keep them readable. */
+  option,
+  optgroup {
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+  }
+
+  /* Thin, quiet scrollbars for the internal scroll areas. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
   }
 
   /* Tap targets stay comfortable on touch devices. */
@@ -149,8 +170,45 @@
     }
   }
 
-  .hero-surface {
-    background-image: var(--gradient-hero);
+  /* Glass: a translucent surface that blurs what is behind it, with a bright edge. */
+  .glass,
+  .glass-strong {
+    background-color: var(--color-surface);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    border: 1px solid var(--color-glass-border);
+    box-shadow: var(--glass-highlight), var(--shadow-sm);
+  }
+
+  /* Dialogs, menus and toasts sit over busy content, so they are less see-through. */
+  .glass-strong {
+    background-color: var(--color-surface-strong);
+    box-shadow: var(--glass-highlight), var(--shadow-lg);
+  }
+
+  /* Without blur support, or when the user asks for less transparency, glass turns solid. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background-color: var(--color-surface-strong);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .glass-strong {
+      background-color: var(--color-surface-strong);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Hide a scrollbar but keep scrolling (tab rows on phones). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   /* Horizontal scroll contained to the element, not the page. */

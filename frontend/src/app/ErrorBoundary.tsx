@@ -19,8 +19,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   render(): ReactNode {
     if (!this.state.hasError) return this.props.children;
     return (
-      <div className="grid min-h-dvh place-items-center bg-canvas px-4">
-        <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 text-center shadow-sm">
+      <div className="grid min-h-dvh place-items-center px-4">
+        <div className="glass w-full max-w-md rounded-2xl p-6 text-center">
           <h1 className="font-display text-xl font-semibold text-fg">Something went wrong</h1>
           <p className="mt-2 text-sm text-fg-muted">
             The page ran into an unexpected problem. Reloading usually fixes it.

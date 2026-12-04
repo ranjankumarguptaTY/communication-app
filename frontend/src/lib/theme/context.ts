@@ -5,7 +5,7 @@ import type { ThemeDefinition, ThemeId, ThemePreference } from '../../styles/the
 export interface ThemeContextValue {
   /** the theme actually applied right now */
   theme: ThemeId;
-  /** what the user chose — may be 'system' */
+  /** what the user chose - may be 'system' */
   preference: ThemePreference;
   setPreference: (preference: ThemePreference) => void;
   themes: readonly ThemeDefinition[];
