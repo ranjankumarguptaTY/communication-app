@@ -126,16 +126,17 @@ def test_offline_profile_reads_headline_and_skills() -> None:
 
 
 def _fake_store(monkeypatch: pytest.MonkeyPatch, resume: str | None) -> dict[str, Any]:
+    """The HR agent is unreachable here (conftest), so the planned round is used."""
     saved: dict[str, Any] = {}
 
-    async def text_for(_: ObjectId) -> str | None:
-        return resume
+    async def for_interview(_: ObjectId) -> dict[str, Any] | None:
+        return {"text": resume, "profile": service.fallback_profile(resume).model_dump()} if resume else None
 
     async def insert(doc: dict[str, Any]) -> dict[str, Any]:
         saved.update(doc, _id=ObjectId(), created_at=__import__("datetime").datetime.now())
         return saved
 
-    monkeypatch.setattr(interviews.resumes, "text_for", text_for)
+    monkeypatch.setattr(interviews.resumes, "for_interview", for_interview)
     monkeypatch.setattr(interviews.repository, "insert", insert)
     return saved
 
@@ -144,9 +145,11 @@ async def test_hr_interview_works_without_resume_or_jd(monkeypatch: pytest.Monke
     saved = _fake_store(monkeypatch, None)
     out = await interviews.start({"_id": ObjectId()}, StartInterviewIn(role="  Java   developer "))
     assert out.role == "Java developer" and not out.used_resume and not out.has_job_description
-    assert len(out.questions) == 7 and out.questions[0].text.startswith("Tell me about yourself")
-    assert "Java developer" in out.questions[1].text
-    assert saved["mode"] == "hr"
+    # One question at a time: the introduction first, the rest planned.
+    assert len(out.questions) == 1 and out.questions[0].text.startswith("Tell me about yourself")
+    assert out.main_questions == 7 and out.main_asked == 1
+    assert len(saved["fallback_questions"]) == 7 and "Java developer" in saved["fallback_questions"][1]
+    assert saved["mode"] == "hr" and saved["engine"] == "fallback"
 
 
 async def test_hr_interview_uses_resume_and_jd_when_given(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -155,13 +158,14 @@ async def test_hr_interview_uses_resume_and_jd_when_given(monkeypatch: pytest.Mo
     out = await interviews.start({"_id": ObjectId()}, body)
     assert out.used_resume and out.has_job_description
     assert saved["job_description"] == "SQL\n\nExcel"
-    assert "resume" in out.questions[2].text and "job description" in out.questions[3].text
+    assert saved["resume_profile"]["headline"].startswith("Priya Sharma")
+    assert "resume" in saved["fallback_questions"][2] and "job description" in saved["fallback_questions"][3]
 
 
 async def test_hr_interview_can_skip_a_saved_resume(monkeypatch: pytest.MonkeyPatch) -> None:
-    _fake_store(monkeypatch, BODY)
+    saved = _fake_store(monkeypatch, BODY)
     out = await interviews.start({"_id": ObjectId()}, StartInterviewIn(role="Tester", use_resume=False))
-    assert not out.used_resume
+    assert not out.used_resume and saved["resume_profile"] is None
 
 
 def test_hr_interview_role_is_required() -> None:

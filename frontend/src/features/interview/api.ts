@@ -9,12 +9,20 @@ export interface InterviewOptions {
   job_description_max: number;
 }
 
+/** relevance, structure, examples, communication, manner */
+export type InterviewCriteria = Record<string, number | null>;
+
+/** Scores, criteria and feedback stay empty until the interview is finished. */
 export interface InterviewQuestion {
   index: number;
   text: string;
+  /** "cross": a follow-up on the previous answer */
+  kind: 'main' | 'cross';
+  question_kind: string | null;
   answered: boolean;
   transcript: string | null;
   score: number | null;
+  criteria: InterviewCriteria | null;
   feedback: string | null;
   strengths: string[];
   improvements: string[];
@@ -28,7 +36,13 @@ export interface Interview {
   used_resume: boolean;
   status: 'in_progress' | 'completed';
   questions: InterviewQuestion[];
+  /** planned main questions; follow-ups come on top */
+  main_questions: number;
+  main_asked: number;
   overall_score: number | null;
+  /** Ready / Almost ready / Not ready yet */
+  readiness: string | null;
+  criteria: InterviewCriteria | null;
   summary: string | null;
   top_strengths: string[];
   focus_areas: string[];

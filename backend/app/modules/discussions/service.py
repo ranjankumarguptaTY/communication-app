@@ -1,16 +1,22 @@
-"""AI group discussion: three AI participants and a moderator with one student."""
+"""AI group discussion: three AI participants and a moderator with one student.
+
+The GD agent (`discussions/agent.py`) writes the moderator's and participants'
+lines for the speakers chosen here, and scores the student at the end. When it
+cannot be reached: Claude, then canned lines and the offline score.
+"""
 
 import random
+import re
 from typing import Any
 
 from app.ai import client as ai
 from app.ai.prompts import GD_PARTICIPANTS_SYSTEM, gd_turn_prompt
-from app.ai.schemas import GDReplies
+from app.ai.schemas import GDCriterion, GDEvaluation, GDReplies
 from app.core.errors import NotFoundError, ValidationAppError
 from app.core.pagination import Page, PageParams
 from app.db.utils import to_object_id, utcnow
 from app.modules.analytics import pillars
-from app.modules.discussions import evaluation, repository
+from app.modules.discussions import agent, evaluation, repository
 from app.modules.discussions.schemas import (
     CriterionOut,
     DiscussionOptionsOut,
@@ -35,7 +41,7 @@ from app.modules.discussions.topics import (
     opening,
 )
 
-_PARTICIPANTS_OUT = [ParticipantOut(key=k, name=n, stance=s) for k, (n, s) in PARTICIPANTS.items()]
+_PARTICIPANTS_OUT = [ParticipantOut(key=k, name=n, stance=s) for k, (n, s, _) in PARTICIPANTS.items()]
 MAX_LINE_CHARS = 600
 
 
@@ -82,10 +88,34 @@ async def start(user: dict[str, Any], body: StartDiscussionIn, course: str | Non
             "course": course,
             "status": "in_progress",
             "student_turns": 0,
-            "lines": [{"speaker": MODERATOR, "text": opening(topic)}],
+            "lines": [{"speaker": MODERATOR, "text": await _opening(topic)}],
         }
     )
     return to_out(doc)
+
+
+def on_topic(text: str, topic: str) -> bool:
+    """True when the line names the topic: most of the topic's longer words appear in it."""
+    words = {w for w in re.findall(r"[a-z0-9-]+", topic.lower()) if len(w) > 3}
+    said = set(re.findall(r"[a-z0-9-]+", text.lower()))
+    return not words or len(words & said) * 2 >= len(words)
+
+
+async def _opening(topic: str) -> str:
+    """The agent's opening when it states this topic (it has opened on another one); else ours."""
+    lines = await agent.speak(topic, [], [MODERATOR])
+    if lines and on_topic(lines[0]["text"], topic):
+        return lines[0]["text"][:MAX_LINE_CHARS]
+    return opening(topic)
+
+
+def _speakers(lines: list[dict[str, Any]], count: int) -> list[str]:
+    """Who answers next: `count` different participants, not opening with the last one who spoke."""
+    last = next((l["speaker"] for l in reversed(lines) if l["speaker"] in PARTICIPANTS), None)
+    order = random.sample(list(PARTICIPANTS), k=len(PARTICIPANTS))
+    if order[0] == last:
+        order.append(order.pop(0))
+    return order[:count]
 
 
 async def _load(user: dict[str, Any], discussion_id: str) -> dict[str, Any]:
@@ -96,8 +126,19 @@ async def _load(user: dict[str, Any], discussion_id: str) -> dict[str, Any]:
 
 
 async def _replies(topic: str, lines: list[dict[str, Any]], count: int) -> list[dict[str, str]]:
-    """`count` lines from different AI participants; canned lines fill any gap."""
-    roster = "\n".join(f"{k}: {n} - {s}" for k, (n, s) in PARTICIPANTS.items())
+    """`count` lines from different AI participants: the GD agent, then Claude, then canned lines."""
+    speakers = _speakers(lines, count)
+    written = [{**l, "text": l["text"][:MAX_LINE_CHARS]} for l in await agent.speak(topic, lines, speakers)]
+    if len(written) >= count:
+        return written[:count]
+    taken = {l["speaker"] for l in written}
+    return written + await _claude_or_canned(topic, lines + written, count - len(written), taken)
+
+
+async def _claude_or_canned(
+    topic: str, lines: list[dict[str, Any]], count: int, taken_already: set[str]
+) -> list[dict[str, str]]:
+    roster = "\n".join(f"{k}: {n} - {s}" for k, (n, s, _) in PARTICIPANTS.items() if k not in taken_already)
     result = await ai.structured(
         GD_PARTICIPANTS_SYSTEM,
         gd_turn_prompt(topic, roster, evaluation.transcript_text(lines, last=20), count),
@@ -107,11 +148,12 @@ async def _replies(topic: str, lines: list[dict[str, Any]], count: int) -> list[
     replies: list[dict[str, str]] = []
     for line in result.lines if result else []:
         text = " ".join(line.text.split())[:MAX_LINE_CHARS]
-        if line.speaker in PARTICIPANTS and text and all(r["speaker"] != line.speaker for r in replies):
+        if (line.speaker in PARTICIPANTS and line.speaker not in taken_already and text
+                and all(r["speaker"] != line.speaker for r in replies)):
             replies.append({"speaker": line.speaker, "text": text})
     if len(replies) < count:
         used = {l["text"] for l in lines}
-        taken = {r["speaker"] for r in replies}
+        taken = {r["speaker"] for r in replies} | taken_already
         for speaker, text in fallback_lines(used, len(PARTICIPANTS)):
             if len(replies) < count and speaker not in taken:
                 replies.append({"speaker": speaker, "text": text})
@@ -147,7 +189,9 @@ async def finish(user: dict[str, Any], discussion_id: str) -> DiscussionOut:
         return to_out(doc)
     if not any(l["speaker"] == STUDENT for l in doc["lines"]):
         raise ValidationAppError("Say something in the discussion before ending it.")
-    result = await evaluation.evaluate(doc["topic"], doc["lines"])
+    ending: agent.Ending = "completed" if doc.get("student_turns", 0) >= MAX_STUDENT_TURNS else "submitted"
+    result = await _score(doc["topic"], doc["lines"], ending)
+    closing = await agent.speak(doc["topic"], doc["lines"], [MODERATOR], ending)
     fields = {
         "overall_score": result.overall_score,
         "criteria": [c.model_dump() for c in result.criteria],
@@ -155,9 +199,28 @@ async def finish(user: dict[str, Any], discussion_id: str) -> DiscussionOut:
         "strengths": result.strengths,
         "improvements": result.improvements,
     }
-    finished = await repository.finish(doc["_id"], {"speaker": MODERATOR, "text": CLOSING}, fields)
+    closing_text = closing[0]["text"][:MAX_LINE_CHARS] if closing else CLOSING
+    finished = await repository.finish(doc["_id"], {"speaker": MODERATOR, "text": closing_text}, fields)
     await pillars.record_rows([pillars.discussion_row(doc, user, result.overall_score, result.summary, utcnow())])
     return to_out(finished or await _load(user, discussion_id))
+
+
+async def _score(topic: str, lines: list[dict[str, Any]], ending: agent.Ending) -> GDEvaluation:
+    """The GD agent's result when it scored every criterion; otherwise Claude, then offline."""
+    result = await agent.final(topic, lines, ending)
+    if result is not None and result.overall is not None:
+        by_name = {agent.CRITERION_NAMES.get(c.name.strip().lower(), ""): c for c in result.criteria}
+        criteria = [
+            GDCriterion(name=name, score=c.score, comment=" ".join(c.reason.split())[:300])
+            for name in evaluation.CRITERIA
+            if (c := by_name.get(name)) is not None and c.score is not None
+        ]
+        if len(criteria) == len(evaluation.CRITERIA):
+            return GDEvaluation(
+                overall_score=result.overall, criteria=criteria, summary=" ".join(result.summary.split())[:800],
+                strengths=result.strengths, improvements=result.improvements,
+            )
+    return await evaluation.evaluate(topic, lines)
 
 
 async def get(user: dict[str, Any], discussion_id: str) -> DiscussionOut:

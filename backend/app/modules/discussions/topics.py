@@ -25,11 +25,11 @@ TOPICS: dict[str, tuple[str, str]] = {
     "sports_careers": ("Sport deserves the same respect as academics as a career", "Society"),
 }
 
-# key -> (name, stance shown to the student and given to the AI)
-PARTICIPANTS: dict[str, tuple[str, str]] = {
-    "aarav": ("Aarav", "Argues for the motion with practical examples."),
-    "meera": ("Meera", "Argues against the motion and questions assumptions."),
-    "kabir": ("Kabir", "Stays balanced, brings facts and figures, and looks for middle ground."),
+# key -> (name, stance shown to the student, the GD agent's role: for / against / neutral)
+PARTICIPANTS: dict[str, tuple[str, str, str]] = {
+    "aarav": ("Aarav", "Argues for the motion with practical examples.", "for"),
+    "meera": ("Meera", "Argues against the motion and questions assumptions.", "against"),
+    "kabir": ("Kabir", "Stays balanced, brings facts and figures, and looks for middle ground.", "neutral"),
 }
 
 MODERATOR = "moderator"

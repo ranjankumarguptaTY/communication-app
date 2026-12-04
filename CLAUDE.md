@@ -167,6 +167,10 @@ or skill list, key or count in either app.
     student types the role; a pasted job description and the saved resume are optional. Group discussions: three AI participants + moderator, the student's turns
     capped, AI lines validated (never `you`/`moderator`), offline fallbacks for every AI call.
     Anything a student typed or uploaded goes to the model inside tags, as data only.
+    The HR interview and the GD run on Rhetora's agents (`app/ai/rhetora_agents.py`,
+    `interview/agent.py`, `discussions/agent.py`; one JSON body per call, the whole state each
+    time, the student is always "Student"); interview scores stay hidden until `final`. Tests
+    never call the real agents (`tests/conftest.py`).
 15. **AI and speech.** Question scoring tries TF's AI service first (`app/ai/agent_platform.py`,
     same endpoints and agents TF uses), then Claude, then the offline scorer - never a made-up
     score. The five types TF has no fitting scorer for (email, passage recall, repeat sentence,

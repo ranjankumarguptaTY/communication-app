@@ -30,11 +30,16 @@ class AnswerIn(BaseModel):
 
 
 class QuestionOut(BaseModel):
+    """Scores, criteria and feedback stay empty until the interview is finished."""
+
     index: int
     text: str
+    kind: Literal["main", "cross"] = "main"
+    question_kind: str | None = None
     answered: bool
     transcript: str | None = None
     score: int | None = None
+    criteria: dict[str, int | None] | None = None
     feedback: str | None = None
     strengths: list[str] = []
     improvements: list[str] = []
@@ -47,7 +52,11 @@ class InterviewOut(BaseModel):
     used_resume: bool = False
     status: InterviewStatus
     questions: list[QuestionOut]
+    main_questions: int
+    main_asked: int
     overall_score: int | None = None
+    readiness: str | None = None
+    criteria: dict[str, int | None] | None = None
     summary: str | None = None
     top_strengths: list[str] = []
     focus_areas: list[str] = []

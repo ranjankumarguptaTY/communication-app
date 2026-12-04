@@ -21,12 +21,25 @@ async def get_for_user(interview_id: ObjectId, user_id: ObjectId) -> dict[str, A
     return await get_db().interviews.find_one({"_id": interview_id, "user_id": user_id})
 
 
-async def set_answer(interview_id: ObjectId, index: int, answer: dict[str, Any]) -> dict[str, Any] | None:
-    """Writes only if that question is still unanswered (guards double submission)."""
-    fields = {f"questions.{index}.{key}": value for key, value in answer.items()}
-    return await get_db().interviews.find_one_and_update(
+async def record_answer(
+    interview_id: ObjectId, index: int, answer: dict[str, Any], following: dict[str, Any] | None
+) -> dict[str, Any] | None:
+    """Stores the answer (only while that question is open), then adds the next question.
+
+    Two writes: MongoDB cannot change an item of `questions` and push to it in one update.
+    The first is the guard against a double submission; only its winner adds the next question.
+    """
+    coll = get_db().interviews
+    saved = await coll.find_one_and_update(
         {"_id": interview_id, "status": "in_progress", f"questions.{index}.answered": False},
-        {"$set": fields},
+        {"$set": {f"questions.{index}.{key}": value for key, value in answer.items()}},
+        return_document=ReturnDocument.AFTER,
+    )
+    if saved is None or following is None:
+        return saved
+    return await coll.find_one_and_update(
+        {"_id": interview_id, "status": "in_progress"},
+        {"$push": {"questions": following}, "$inc": {"cross_asked" if following["kind"] == "cross" else "main_asked": 1}},
         return_document=ReturnDocument.AFTER,
     )
 

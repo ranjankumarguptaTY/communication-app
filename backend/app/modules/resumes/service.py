@@ -9,6 +9,7 @@ from app.ai import client as ai
 from app.ai.prompts import RESUME_READER_SYSTEM, resume_profile_prompt
 from app.ai.schemas import ResumeProfile
 from app.core.errors import NotFoundError
+from app.modules.interview import agent as hr_agent
 from app.modules.resumes import extract, repository
 from app.modules.resumes.schemas import ResumeOut, ResumeProfileOut
 
@@ -41,6 +42,16 @@ def fallback_profile(text: str) -> ResumeProfileOut:
 
 
 async def _profile(text: str) -> ResumeProfileOut:
+    """The HR interview agent reads it first (task read_resume), then Claude, then the fallback."""
+    read = await hr_agent.read_resume(text)
+    if read is not None and (read.headline or read.skills or read.education):
+        return ResumeProfileOut(
+            headline=read.headline.strip()[:120],
+            skills=_short(read.skills, 12, 40),
+            projects=_short(read.projects, 5),
+            education=read.education.strip()[:160],
+            experience=_short(read.experience, 5),
+        )
     result = await ai.structured(RESUME_READER_SYSTEM, resume_profile_prompt(text), ResumeProfile, max_tokens=1500)
     if result is None:
         return fallback_profile(text)
@@ -86,9 +97,13 @@ async def mine(user: dict[str, Any]) -> ResumeOut | None:
     return to_out(doc) if doc else None
 
 
-async def text_for(user_id: ObjectId) -> str | None:
+async def for_interview(user_id: ObjectId) -> dict[str, Any] | None:
+    """The saved resume's text and profile (the profile goes to the HR agent), or None."""
     doc = await repository.get(user_id)
-    return doc["text"] if doc else None
+    if doc is None:
+        return None
+    profile = ResumeProfileOut.model_validate(doc.get("profile") or {}).model_dump()
+    return {"text": doc["text"], "profile": profile}
 
 
 async def remove(user: dict[str, Any]) -> None:

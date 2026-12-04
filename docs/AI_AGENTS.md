@@ -27,13 +27,22 @@ calls them over an API.
   - then the offline scorer.
 
   Status per type: [QUESTION_EVALUATION.md](QUESTION_EVALUATION.md).
-- **HR interview:** 7 questions are written by Claude at the start, from the role and the
-  optional JD and resume. Each answer is scored by Claude, and a summary is written at the
-  end. There are no cross-questions. Offline question bank and scorer as fallback.
-- **Group discussion:** three fixed participants (Aarav = for, Meera = against,
-  Kabir = balanced). One Claude call writes 1-2 replies after each student turn, and Claude
-  scores the student at the end. The moderator's opening and closing are fixed text.
-  Offline lines and an offline scorer are the fallback.
+- **HR interview: connected to the HR agent** (`rhetora-hr-interview`, docs:
+  Rhetora-HR-and-GD-API; `interview/agent.py`). One question at a time: the agent asks the
+  opening question, then scores each answer and asks the next main question or one
+  cross-question. Rhetora enforces the plan (7 main questions, at most 3 cross-questions,
+  one per main question, none after the introduction). Scores are kept and shown only
+  after `final`, which adds readiness and five criteria. The resume profile comes from
+  the agent's `read_resume`. If the agent cannot be reached when an interview starts,
+  that interview runs as a planned round (`interview/fallback.py`: Claude, then offline).
+- **Group discussion: connected to the GD agent** (`rhetora-gd`, `discussions/agent.py`).
+  Rhetora picks who speaks (`speak_as`); the agent writes those lines (never the
+  student's, wrong-role lines dropped) and scores the six criteria on `final`. Missing
+  lines come from Claude, then canned lines; a missing score from Claude, then offline.
+  Known agent issue: the opening ignores `topic`, so Rhetora keeps the agent's opening
+  only when it names the topic.
+- **Settings:** `RHETORA_AGENTS_URL` / `RHETORA_AGENTS_API_KEY` (empty: the TF agents URL
+  and key), `RHETORA_HR_AGENT`, `RHETORA_GD_AGENT`.
 - **Speech to text** stays in Rhetora: Whisper, English only (`WHISPER_MODEL=base.en`),
   `POST /api/v1/speech/transcribe`. The audio is never stored. The agents always receive
   text.

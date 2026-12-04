@@ -44,6 +44,15 @@ class Settings(BaseSettings):
     agent_platform_rubric_agent: str = "generic-question-rubric-evaluator"
     agent_platform_timeout_seconds: float = 60.0
 
+    # Rhetora's own agents on the same platform (docs: Rhetora-HR-and-GD-API): the HR
+    # interviewer and the group discussion. Base URL without /api/v1; empty means the
+    # TF agents URL and key above are used. Unreachable: Claude, then offline.
+    rhetora_agents_url: str = ""
+    rhetora_agents_api_key: str = ""
+    rhetora_hr_agent: str = "rhetora-hr-interview"
+    rhetora_gd_agent: str = "rhetora-gd"
+    rhetora_agents_timeout_seconds: float = 60.0
+
     # Server-side speech to text with Whisper, English only (".en" models).
     # Listening questions are text, read aloud by Piper (app/modules/speech/tts.py).
     tts_enabled: bool = True
@@ -71,6 +80,12 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    def rhetora_agents_base_url(self) -> str:
+        return self.rhetora_agents_url or self.agent_platform_agents_url
+
+    def rhetora_agents_key(self) -> str:
+        return self.rhetora_agents_api_key or self.agent_platform_api_key
 
     @property
     def is_production(self) -> bool:

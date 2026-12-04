@@ -29,7 +29,7 @@ def speaker_name(key: str) -> str:
         return "Student (you)"
     if key == MODERATOR:
         return "Moderator"
-    return PARTICIPANTS.get(key, (key, ""))[0]
+    return PARTICIPANTS[key][0] if key in PARTICIPANTS else key
 
 
 def transcript_text(lines: list[dict[str, Any]], last: int | None = None) -> str:
@@ -50,7 +50,7 @@ def offline(lines: list[dict[str, Any]]) -> GDEvaluation:
     mine = [l["text"] for l in lines if l["speaker"] == STUDENT]
     text = " ".join(mine).lower()
     count = len(words(text))
-    names = sum(text.count(name.lower()) for name, _ in PARTICIPANTS.values())
+    names = sum(text.count(name.lower()) for name, _, _ in PARTICIPANTS.values())
     spoke_first = len(lines) > 1 and lines[1]["speaker"] == STUDENT
     concluded = bool(mine) and _hits(mine[-1].lower(), _CONCLUDE) > 0
     scores = [
